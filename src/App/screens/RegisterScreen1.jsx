@@ -12,20 +12,64 @@ import Logo from "../components/Logo";
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
 
+// Formata o CPF enquanto o usuário digita
+function formatarCPF(valor) {
+    const numeros = valor.replace(/\D/g, "").slice(0, 11);
+
+    return numeros
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d)/, "$1.$2")
+        .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+
+// Valida os dígitos verificadores do CPF
+function validarCPF(cpf) {
+    const numeros = cpf.replace(/\D/g, "");
+
+    if (numeros.length !== 11) return false;
+    if (/^(\d)\1{10}$/.test(numeros)) return false;
+
+    let soma = 0;
+
+    for (let i = 0; i < 9; i++) {
+        soma += Number(numeros[i]) * (10 - i);
+    }
+
+    let primeiroDigito = (soma * 10) % 11;
+    if (primeiroDigito === 10) primeiroDigito = 0;
+
+    if (primeiroDigito !== Number(numeros[9])) return false;
+
+    soma = 0;
+
+    for (let i = 0; i < 10; i++) {
+        soma += Number(numeros[i]) * (11 - i);
+    }
+
+    let segundoDigito = (soma * 10) % 11;
+    if (segundoDigito === 10) segundoDigito = 0;
+
+    return segundoDigito === Number(numeros[10]);
+}
+
 export default function RegisterScreen1() {
-    // Armazena os dados digitados pelo usuário
+    // Dados digitados pelo usuário
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
+    const [cpf, setCpf] = useState("");
     const [senha, setSenha] = useState("");
     const [confirmaSenha, setConfirmaSenha] = useState("");
 
-    // Permite navegar entre as telas
     const navigation = useNavigation();
 
-    // Valida os campos antes de avançar
     function avancarCadastro() {
-        if (!nome || !email || !senha || !confirmaSenha) {
+        if (!nome.trim() || !email.trim() || !cpf || !senha || !confirmaSenha) {
             Alert.alert("Atenção", "Preencha todos os campos.");
+            return;
+        }
+
+        if (!validarCPF(cpf)) {
+            Alert.alert("CPF inválido", "Confira o CPF informado.");
             return;
         }
 
@@ -34,7 +78,12 @@ export default function RegisterScreen1() {
             return;
         }
 
-        navigation.navigate("registerscreen2");
+        navigation.navigate("registerscreen2", {
+            nome,
+            email,
+            cpf: cpf.replace(/\D/g, ""),
+            senha,
+        });
     }
 
     return (
@@ -58,6 +107,15 @@ export default function RegisterScreen1() {
                 keyboardType="email-address"
                 value={email}
                 onChangeText={setEmail}
+            />
+
+            <LabeledInput
+                label="CPF"
+                placeholder="000.000.000-00"
+                keyboardType="numeric"
+                maxLength={14}
+                value={cpf}
+                onChangeText={(valor) => setCpf(formatarCPF(valor))}
             />
 
             <LabeledInput

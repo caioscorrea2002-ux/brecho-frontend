@@ -10,14 +10,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
+import BottomTabBar from "../components/BottomTabBar";
 
 const categories = [
   { id: "feminino", title: "Feminino", description: "Roupas e peças femininas" },
   { id: "masculino", title: "Masculino", description: "Moda masculina" },
   { id: "infantil", title: "Infantil", description: "Moda para crianças" },
-  { id: "calcados", title: "Calçados", description: "Tênis, sapatos e sandálias" },
-  { id: "bolsas", title: "Bolsas", description: "Bolsas e mochilas" },
-  { id: "acessorios", title: "Acessórios", description: "Detalhes que fazem a diferença" },
 ];
 
 export default function CategoriesScreen({ navigation }) {
@@ -53,6 +51,7 @@ export default function CategoriesScreen({ navigation }) {
           ))}
         </View>
       </ScrollView>
+      <BottomTabBar activeTab="Categorias" />
     </SafeAreaView>
   );
 }

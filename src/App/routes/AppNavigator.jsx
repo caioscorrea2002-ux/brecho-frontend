@@ -1,15 +1,18 @@
 
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import LoginScreen from '../screens/LoginScreen';
-import RegisterScreen1 from '../screens/RegisterScreen1';
-import RegisterScreen2 from '../screens/RegisterScreen2';
-import RegisterScreen3 from '../screens/RegisterScreen3';
-import HomeScreen from '../screens/HomeScreen';
-import ProductDetailsScreen from '../screens/ProductDetailsScreen';
+import LoginScreen from "../screens/LoginScreen";
+import RegisterScreen1 from "../screens/RegisterScreen1";
+import RegisterScreen2 from "../screens/RegisterScreen2";
+import RegisterScreen3 from "../screens/RegisterScreen3";
 
-import { ROUTES } from './routes';
+import HomeScreen from "../screens/HomeScreen";
+import CategoriesScreen from "../screens/CategoriesScreen";
+import ProfileScreen from "../screens/ProfileScreen";
+import ProductDetailsScreen from "../screens/ProductDetailsScreen";
+
+import { ROUTES } from "./routes";
 
 const Stack = createNativeStackNavigator();
 
@@ -20,7 +23,7 @@ export default function AppNavigator() {
         initialRouteName={ROUTES.HOME}
         screenOptions={{
           headerShown: false,
-          animation: 'slide_from_right',
+          animation: "slide_from_right",
         }}
       >
         <Stack.Screen name={ROUTES.LOGIN} component={LoginScreen} />
@@ -29,6 +32,8 @@ export default function AppNavigator() {
         <Stack.Screen name={ROUTES.REGISTER_3} component={RegisterScreen3} />
 
         <Stack.Screen name={ROUTES.HOME} component={HomeScreen} />
+        <Stack.Screen name={ROUTES.CATEGORIES} component={CategoriesScreen} />
+        <Stack.Screen name={ROUTES.PROFILE} component={ProfileScreen} />
 
         <Stack.Screen
           name={ROUTES.PRODUCT_DETAILS}

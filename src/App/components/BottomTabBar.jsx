@@ -7,35 +7,52 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { useNavigation } from "@react-navigation/native";
+
+import { ROUTES } from "../routes/routes";
 import colors from "../theme/colors";
 
 const tabs = [
-  { label: "Início", icon: "⌂", route: "Home" },
-  { label: "Categorias", icon: "▦", route: "Categories" },
-  { label: "Favoritos", icon: "♡", route: "Favorites" },
-  { label: "Perfil", icon: "♙", route: "Profile" },
+  {
+    label: "Home",
+    icon: "⌂",
+    route: ROUTES.HOME,
+  },
+  {
+    label: "Categorias",
+    icon: "▦",
+    route: ROUTES.CATEGORIES,
+  },
+  {
+    label: "Perfil",
+    icon: "♙",
+    route: ROUTES.PROFILE,
+  },
 ];
 
-export default function BottomTabBar({
-  activeTab = "Home",
-  onNavigate,
-}) {
+export default function BottomTabBar({ activeTab }) {
+  const navigation = useNavigation();
+
   return (
     <View style={styles.container}>
       {tabs.map((tab) => {
-        const active = activeTab === tab.route;
+        const isActive = activeTab === tab.label;
 
         return (
           <TouchableOpacity
-            key={tab.route}
+            key={tab.label}
             style={styles.tab}
-            onPress={() => onNavigate?.(tab.route)}
             activeOpacity={0.7}
+            onPress={() => {
+              if (!isActive) {
+                navigation.navigate(tab.route);
+              }
+            }}
           >
             <Text
               style={[
                 styles.icon,
-                active && styles.activeIcon,
+                isActive && styles.activeIcon,
               ]}
             >
               {tab.icon}
@@ -44,11 +61,13 @@ export default function BottomTabBar({
             <Text
               style={[
                 styles.label,
-                active && styles.activeLabel,
+                isActive && styles.activeLabel,
               ]}
             >
               {tab.label}
             </Text>
+
+            {isActive && <View style={styles.activeIndicator} />}
           </TouchableOpacity>
         );
       })}
@@ -62,19 +81,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderTopWidth: 1,
     borderTopColor: colors.inputBorder,
-    paddingVertical: 10,
-    paddingBottom: 12,
+    paddingTop: 9,
+    paddingBottom: 8,
     justifyContent: "space-around",
   },
 
   tab: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    flex: 1,
+    gap: 3,
   },
 
   icon: {
-    fontSize: 23,
+    fontSize: 25,
     color: colors.textSecondary,
   },
 
@@ -85,11 +105,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 11,
     color: colors.textSecondary,
-    marginTop: 4,
   },
 
   activeLabel: {
     color: colors.primary,
     fontWeight: "700",
+  },
+
+  activeIndicator: {
+    width: 18,
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: colors.primary,
+    marginTop: 3,
   },
 });
