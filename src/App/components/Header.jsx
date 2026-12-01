@@ -1,11 +1,7 @@
 
 import React from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-} from "react-native";
+
+import {View,Text,Image,StyleSheet,TouchableOpacity,} from "react-native";
 
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
@@ -13,26 +9,25 @@ import spacing from "../theme/spacing";
 export default function Header() {
   return (
     <View style={styles.container}>
+
       <TouchableOpacity style={styles.iconButton}>
         <Text style={styles.icon}>☰</Text>
       </TouchableOpacity>
 
       <View style={styles.logoContainer}>
-        <Text style={styles.logo}>Segunda Chance</Text>
-        <Text style={styles.subtitle}>
-          MODA COM NOVOS PROPÓSITOS
-        </Text>
+        <Image
+          source={require("../../../assents/imagens/logo.png")}
+          style={styles.logoImage}
+          resizeMode="contain"
+        />
       </View>
 
       <View style={styles.actions}>
         <TouchableOpacity style={styles.iconButton}>
           <Text style={styles.icon}>⌕</Text>
         </TouchableOpacity>
-
-        <TouchableOpacity style={styles.iconButton}>
-          <Text style={styles.icon}>♧</Text>
-        </TouchableOpacity>
       </View>
+
     </View>
   );
 }
@@ -42,7 +37,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: colors.primary,
+    backgroundColor: "#BFC8D9",
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
   },
@@ -52,26 +47,19 @@ const styles = StyleSheet.create({
   },
 
   icon: {
-    color: colors.white,
-    fontSize: 25,
+    color: "#3D5A80",
+    fontSize: 35,
   },
 
   logoContainer: {
     alignItems: "center",
+    justifyContent: "center",
     flex: 1,
   },
 
-  logo: {
-    color: colors.white,
-    fontSize: 20,
-    fontWeight: "bold",
-  },
-
-  subtitle: {
-    color: colors.white,
-    fontSize: 9,
-    letterSpacing: 1.5,
-    marginTop: 3,
+  logoImage: {
+    width: 150,
+    height: 55,
   },
 
   actions: {

@@ -20,7 +20,7 @@ export default function AppNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={ROUTES.HOME}
+        initialRouteName={ROUTES.LOGIN}
         screenOptions={{
           headerShown: false,
           animation: "slide_from_right",

@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -7,24 +7,48 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from "react-native";
 
 import ScreenContainer from "../components/ScreenContainer";
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
 
-const categoryNames = {
-  feminino: "Feminino",
-  masculino: "Masculino",
-  infantil: "Infantil",
-  calcados: "Calçados",
-  bolsas: "Bolsas",
-  acessorios: "Acessórios",
-};
+import { getProductMedia } from "../services/mediaService";
+import { createReservation } from "../services/reservationService";
+import { useSession } from "../context/SessionContext";
 
 export default function ProductDetailsScreen({ route, navigation }) {
   const product = route?.params?.product;
+
+  const { client } = useSession();
+
   const [favorite, setFavorite] = useState(false);
+  const [media, setMedia] = useState([]);
+  const [selectedImage, setSelectedImage] = useState(0);
+  const [carouselWidth, setCarouselWidth] = useState(0);
+  const [reserving, setReserving] = useState(false);
+  const [reserved, setReserved] = useState(false);
+
+  useEffect(() => {
+    if (!product?.produtoId) return;
+
+    async function loadMedia() {
+      try {
+        const data = await getProductMedia(product.produtoId);
+
+        const images = data.filter(
+          (item) => String(item.tipo).toLowerCase() === "imagem"
+        );
+
+        setMedia(images);
+      } catch (error) {
+        console.error("Erro ao carregar mídias:", error);
+      }
+    }
+
+    loadMedia();
+  }, [product?.produtoId]);
 
   if (!product) {
     return (
@@ -37,10 +61,56 @@ export default function ProductDetailsScreen({ route, navigation }) {
     );
   }
 
-  const imageUrl = product.images?.[0];
+  const images = [
+    { id: "principal", url: product.imagem },
+    ...media,
+  ];
 
   const formatPrice = (price) =>
     `R$ ${Number(price).toFixed(2).replace(".", ",")}`;
+
+  const isRemoteImage = (url) =>
+    typeof url === "string" && /^https?:\/\//i.test(url);
+
+  async function handleReservation() {
+    if (!client) {
+      Alert.alert("Atenção", "Você precisa entrar na sua conta.");
+      return;
+    }
+
+    if (product.status !== 1) {
+      Alert.alert(
+        "Produto indisponível",
+        "Esta peça não está disponível para reserva."
+      );
+      return;
+    }
+
+    try {
+      setReserving(true);
+
+      await createReservation(
+        product.produtoId,
+        client.clienteId
+      );
+
+      setReserved(true);
+
+      Alert.alert(
+        "Reserva realizada!",
+        "A peça foi reservada com sucesso."
+      );
+    } catch (error) {
+      console.error("Erro ao reservar produto:", error);
+
+      Alert.alert(
+        "Não foi possível reservar",
+        "O produto pode não estar mais disponível. Tente novamente."
+      );
+    } finally {
+      setReserving(false);
+    }
+  }
 
   return (
     <ScreenContainer contentStyle={styles.container}>
@@ -51,20 +121,49 @@ export default function ProductDetailsScreen({ route, navigation }) {
         <Text style={styles.backText}>← Voltar</Text>
       </TouchableOpacity>
 
-      <View style={styles.imageContainer}>
-        {imageUrl ? (
-          <Image
-            source={{ uri: imageUrl }}
-            style={styles.image}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={styles.placeholder}>
-            <Text style={styles.placeholderText}>
-              Foto do produto
-            </Text>
-          </View>
-        )}
+      <View
+        style={styles.imageContainer}
+        onLayout={(event) =>
+          setCarouselWidth(event.nativeEvent.layout.width)
+        }
+      >
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={(event) => {
+            if (carouselWidth > 0) {
+              const index = Math.round(
+                event.nativeEvent.contentOffset.x / carouselWidth
+              );
+              setSelectedImage(index);
+            }
+          }}
+        >
+          {images.map((item, index) => (
+            <View
+              key={item.midiaId ?? item.id}
+              style={[
+                styles.imagePage,
+                { width: carouselWidth },
+              ]}
+            >
+              {isRemoteImage(item.url) ? (
+                <Image
+                  source={{ uri: item.url }}
+                  style={styles.image}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.placeholder}>
+                  <Text style={styles.placeholderText}>
+                    Foto do produto {index + 1}
+                  </Text>
+                </View>
+              )}
+            </View>
+          ))}
+        </ScrollView>
 
         <TouchableOpacity
           style={styles.favoriteButton}
@@ -76,63 +175,61 @@ export default function ProductDetailsScreen({ route, navigation }) {
         </TouchableOpacity>
       </View>
 
+      {images.length > 1 && (
+        <View style={styles.indicators}>
+          {images.map((item, index) => (
+            <View
+              key={item.midiaId ?? item.id}
+              style={[
+                styles.indicator,
+                selectedImage === index && styles.activeIndicator,
+              ]}
+            />
+          ))}
+        </View>
+      )}
+
       <View style={styles.information}>
         <Text style={styles.condition}>
-          {product.condition}
+          {product.genero}
         </Text>
 
         <Text style={styles.name}>
-          {product.name}
+          {product.descricao}
         </Text>
 
         <Text style={styles.price}>
-          {formatPrice(product.price)}
+          {formatPrice(product.preco)}
         </Text>
-
-        {product.originalPrice > product.price && (
-          <Text style={styles.originalPrice}>
-            {formatPrice(product.originalPrice)}
-          </Text>
-        )}
 
         <View style={styles.divider} />
-
-        <Text style={styles.sectionTitle}>
-          Sobre a peça
-        </Text>
-
-        <Text style={styles.description}>
-          {product.description}
-        </Text>
 
         <Text style={styles.sectionTitle}>
           Informações do produto
         </Text>
 
         <Text style={styles.detail}>
-          Categoria: {categoryNames[product.categoryId] || product.categoryId}
+          Faixa etária: {product.faixaEtaria}
         </Text>
 
-        <Text style={styles.detail}>
-          Tamanho: {product.size || "Não se aplica"}
-        </Text>
-
-        <Text style={styles.detail}>
-          Conservação: {product.condition}
-        </Text>
-
-       <TouchableOpacity
-        style={styles.buyButton}
-        onPress={() => {
-            console.log(
-            "Usuário demonstrou interesse no produto:",
-            product.id
-            );
-        }}
+        <TouchableOpacity
+          style={[
+            styles.buyButton,
+            (reserving || reserved || product.status !== 1) &&
+              styles.disabledButton,
+          ]}
+          onPress={handleReservation}
+          disabled={reserving || reserved || product.status !== 1}
         >
-        <Text style={styles.buyButtonText}>
-            Tenho interesse
-        </Text>
+          <Text style={styles.buyButtonText}>
+            {reserving
+              ? "Reservando..."
+              : reserved
+              ? "Reserva realizada"
+              : product.status !== 1
+              ? "Produto indisponível"
+              : "Tenho interesse"}
+          </Text>
         </TouchableOpacity>
       </View>
     </ScreenContainer>
@@ -155,6 +252,9 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: "hidden",
     backgroundColor: colors.inputBorder,
+  },
+  imagePage: {
+    height: "100%",
   },
   image: {
     width: "100%",
@@ -183,6 +283,23 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 25,
   },
+  indicators: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: spacing.sm,
+    gap: 7,
+  },
+  indicator: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.inputBorder,
+  },
+  activeIndicator: {
+    width: 18,
+    backgroundColor: colors.primary,
+  },
   information: {
     paddingTop: spacing.lg,
   },
@@ -203,12 +320,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginTop: spacing.sm,
   },
-  originalPrice: {
-    color: colors.textSecondary,
-    fontSize: 14,
-    textDecorationLine: "line-through",
-    marginTop: 4,
-  },
   divider: {
     height: 1,
     backgroundColor: colors.inputBorder,
@@ -220,11 +331,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: spacing.sm,
     marginTop: spacing.md,
-  },
-  description: {
-    color: colors.textSecondary,
-    fontSize: 14,
-    lineHeight: 22,
   },
   detail: {
     color: colors.textSecondary,
@@ -238,6 +344,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: spacing.xl,
     marginBottom: spacing.lg,
+  },
+  disabledButton: {
+    opacity: 0.6,
   },
   buyButtonText: {
     color: colors.white,

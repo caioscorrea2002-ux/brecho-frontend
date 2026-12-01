@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   View,
@@ -14,8 +15,8 @@ export default function ProductCard({
   product,
   onPress,
 }) {
-  const imageSource = product.images?.[0]
-    ? { uri: product.images[0] }
+  const imageSource = product.imagem
+    ? { uri: product.imagem }
     : null;
 
   return (
@@ -41,15 +42,15 @@ export default function ProductCard({
       </View>
 
       <Text style={styles.name} numberOfLines={2}>
-        {product.name}
+        {product.descricao}
       </Text>
 
       <Text style={styles.condition}>
-        {product.condition}
+        {product.genero}
       </Text>
 
       <Text style={styles.price}>
-        R$ {product.price.toFixed(2).replace(".", ",")}
+        R$ {Number(product.preco).toFixed(2).replace(".", ",")}
       </Text>
     </TouchableOpacity>
   );

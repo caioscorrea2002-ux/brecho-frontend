@@ -17,6 +17,7 @@ import ProductCard from "../components/ProductCard";
 import BottomTabBar from "../components/BottomTabBar";
 
 import { getProducts } from "../services/productService";
+import { ROUTES } from "../routes/routes";
 
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
@@ -72,7 +73,6 @@ export default function HomeScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
       <View style={styles.screen}>
-
         {/* Cabeçalho */}
         <Header />
 
@@ -80,7 +80,6 @@ export default function HomeScreen({ navigation }) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-
           {/* Apresentação */}
           <View style={styles.intro}>
             <Text style={styles.eyebrow}>
@@ -133,16 +132,16 @@ export default function HomeScreen({ navigation }) {
                 color={colors.primary}
                 style={styles.loader}
               />
-            ) : products.length > 0 ? (
+            ) : products.filter((product) => product.status === 1).length > 0 ? (
               <View style={styles.productsGrid}>
                 {products
-                  .filter((product) => product.available)
+                  .filter((product) => product.status === 1)
                   .map((product) => (
                     <ProductCard
-                      key={product.id}
+                      key={product.produtoId}
                       product={product}
                       onPress={() => {
-                        navigation.navigate("productDetails", {
+                        navigation.navigate(ROUTES.PRODUCT_DETAILS, {
                           product: product,
                         });
                       }}
@@ -172,12 +171,10 @@ export default function HomeScreen({ navigation }) {
               sustentável e cheia de personalidade.
             </Text>
           </View>
-
         </ScrollView>
 
         {/* Navegação inferior */}
         <BottomTabBar activeTab="Home" />
-
       </View>
     </SafeAreaView>
   );

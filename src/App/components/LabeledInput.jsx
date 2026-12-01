@@ -9,6 +9,7 @@ export default function LabeledInput({
     placeholder,
     secureTextEntry = false,
     keyboardType = "default",
+    ...props
 }) {
     return (
         <View style={styles.wrapper}>
@@ -24,6 +25,7 @@ export default function LabeledInput({
                 placeholderTextColor={colors.placeholder}
                 secureTextEntry={secureTextEntry}
                 keyboardType={keyboardType}
+                {...props}
             />
         </View>
     );

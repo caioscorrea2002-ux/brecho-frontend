@@ -1,7 +1,7 @@
 
 // Paleta de cores do app Segunda Chance
 const colors = {
-  primary: "#263B4A", // Azul-marinho — botões principais e destaques.
+  primary: "#3D5A80", // Azul-marinho — botões principais e destaques.
   primaryDark: "#192B38", // Azul mais escuro — variações de botões e elementos.
   accent: "#879EAE", // Azul acinzentado — detalhes, links e destaques.
 

@@ -1,13 +1,15 @@
-// Componente funcional que contem a porta de entrada do App
+
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import AppNavigator from "./App/routes/AppNavigator"
+
+import AppNavigator from "./App/routes/AppNavigator";
+import { SessionProvider } from "./App/context/SessionContext";
 
 export default function App() {
-    return (
-      <SafeAreaProvider>
+  return (
+    <SafeAreaProvider>
+      <SessionProvider>
         <AppNavigator />
-      </SafeAreaProvider>
-    )
+      </SessionProvider>
+    </SafeAreaProvider>
+  );
 }
-
-
