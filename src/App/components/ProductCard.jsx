@@ -1,0 +1,100 @@
+import React from "react";
+import {
+  View,
+  Text,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
+
+import colors from "../theme/colors";
+import spacing from "../theme/spacing";
+
+export default function ProductCard({
+  product,
+  onPress,
+}) {
+  const imageSource = product.images?.[0]
+    ? { uri: product.images[0] }
+    : null;
+
+  return (
+    <TouchableOpacity
+      style={styles.container}
+      activeOpacity={0.85}
+      onPress={onPress}
+    >
+      <View style={styles.imageContainer}>
+        {imageSource ? (
+          <Image
+            source={imageSource}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.imagePlaceholder}>
+            <Text style={styles.placeholderText}>
+              Foto do produto
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <Text style={styles.name} numberOfLines={2}>
+        {product.name}
+      </Text>
+
+      <Text style={styles.condition}>
+        {product.condition}
+      </Text>
+
+      <Text style={styles.price}>
+        R$ {product.price.toFixed(2).replace(".", ",")}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    width: "48%",
+    marginBottom: spacing.lg,
+  },
+  imageContainer: {
+    width: "100%",
+    height: 190,
+    borderRadius: 10,
+    overflow: "hidden",
+    marginBottom: spacing.sm,
+  },
+  image: {
+    width: "100%",
+    height: "100%",
+  },
+  imagePlaceholder: {
+    flex: 1,
+    backgroundColor: colors.inputBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  placeholderText: {
+    color: colors.textSecondary,
+    fontSize: 12,
+  },
+  name: {
+    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  condition: {
+    color: colors.textSecondary,
+    fontSize: 12,
+    marginTop: 4,
+  },
+  price: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: "700",
+    marginTop: spacing.xs,
+  },
+});
