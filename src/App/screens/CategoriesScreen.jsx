@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   View,
@@ -13,14 +14,36 @@ import spacing from "../theme/spacing";
 import BottomTabBar from "../components/BottomTabBar";
 
 const categories = [
-  { id: "feminino", title: "Feminino", description: "Roupas e peças femininas" },
-  { id: "masculino", title: "Masculino", description: "Moda masculina" },
-  { id: "infantil", title: "Infantil", description: "Moda para crianças" },
+  {
+    id: "feminino",
+    title: "Feminino",
+    description: "Roupas e peças femininas",
+    generos: ["feminino"],
+    faixasEtarias: [5, 6],
+  },
+  {
+    id: "masculino",
+    title: "Masculino",
+    description: "Moda masculina",
+    generos: ["masculino"],
+    faixasEtarias: [5, 6],
+  },
+  {
+    id: "infantil",
+    title: "Infantil",
+    description: "Moda para crianças",
+    generos: null,
+    faixasEtarias: [1, 2, 3, 4],
+  },
 ];
 
 export default function CategoriesScreen({ navigation }) {
   function handleCategoryPress(category) {
-    navigation.navigate("home", { categoryId: category.id });
+    navigation.navigate("home", {
+      categoryId: category.id,
+      generos: category.generos,
+      faixasEtarias: category.faixasEtarias,
+    });
   }
 
   return (
@@ -40,7 +63,9 @@ export default function CategoriesScreen({ navigation }) {
               onPress={() => handleCategoryPress(category)}
             >
               <View style={styles.categoryText}>
-                <Text style={styles.categoryTitle}>{category.title}</Text>
+                <Text style={styles.categoryTitle}>
+                  {category.title}
+                </Text>
                 <Text style={styles.categoryDescription}>
                   {category.description}
                 </Text>
@@ -51,6 +76,7 @@ export default function CategoriesScreen({ navigation }) {
           ))}
         </View>
       </ScrollView>
+
       <BottomTabBar activeTab="Categorias" />
     </SafeAreaView>
   );

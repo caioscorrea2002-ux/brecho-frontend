@@ -16,7 +16,7 @@ export default function Header() {
 
       <View style={styles.logoContainer}>
         <Image
-          source={require("../../../assents/imagens/logo.png")}
+          source={require("../../../assets/imagens/logo.png")}
           style={styles.logoImage}
           resizeMode="contain"
         />

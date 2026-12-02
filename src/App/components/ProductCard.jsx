@@ -10,18 +10,21 @@ import {
 
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
+import { getLocalImage } from "../utils/imageResolver";
 
 export default function ProductCard({
   product,
   onPress,
+  horizontal = false,
 }) {
-  const imageSource = product.imagem
-    ? { uri: product.imagem }
-    : null;
+  const imageSource = getLocalImage(product.imagem);
 
   return (
     <TouchableOpacity
-      style={styles.container}
+      style={[
+        styles.container,
+        horizontal && styles.horizontalContainer,
+      ]}
       activeOpacity={0.85}
       onPress={onPress}
     >
@@ -60,6 +63,11 @@ const styles = StyleSheet.create({
   container: {
     width: "48%",
     marginBottom: spacing.lg,
+  },
+  horizontalContainer: {
+    width: 170,
+    marginRight: spacing.md,
+    marginBottom: 0,
   },
   imageContainer: {
     width: "100%",

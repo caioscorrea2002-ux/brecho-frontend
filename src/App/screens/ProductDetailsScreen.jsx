@@ -17,6 +17,8 @@ import spacing from "../theme/spacing";
 import { getProductMedia } from "../services/mediaService";
 import { createReservation } from "../services/reservationService";
 import { useSession } from "../context/SessionContext";
+import { getLocalImage } from "../utils/imageResolver";
+import { getAgeRangeLabel } from "../utils/ageRange";
 
 export default function ProductDetailsScreen({ route, navigation }) {
   const product = route?.params?.product;
@@ -42,6 +44,7 @@ export default function ProductDetailsScreen({ route, navigation }) {
         );
 
         setMedia(images);
+        setSelectedImage(0);
       } catch (error) {
         console.error("Erro ao carregar mídias:", error);
       }
@@ -68,9 +71,6 @@ export default function ProductDetailsScreen({ route, navigation }) {
 
   const formatPrice = (price) =>
     `R$ ${Number(price).toFixed(2).replace(".", ",")}`;
-
-  const isRemoteImage = (url) =>
-    typeof url === "string" && /^https?:\/\//i.test(url);
 
   async function handleReservation() {
     if (!client) {
@@ -140,29 +140,33 @@ export default function ProductDetailsScreen({ route, navigation }) {
             }
           }}
         >
-          {images.map((item, index) => (
-            <View
-              key={item.midiaId ?? item.id}
-              style={[
-                styles.imagePage,
-                { width: carouselWidth },
-              ]}
-            >
-              {isRemoteImage(item.url) ? (
-                <Image
-                  source={{ uri: item.url }}
-                  style={styles.image}
-                  resizeMode="cover"
-                />
-              ) : (
-                <View style={styles.placeholder}>
-                  <Text style={styles.placeholderText}>
-                    Foto do produto {index + 1}
-                  </Text>
-                </View>
-              )}
-            </View>
-          ))}
+          {images.map((item, index) => {
+            const imageSource = getLocalImage(item.url);
+
+            return (
+              <View
+                key={item.midiaId ?? item.id}
+                style={[
+                  styles.imagePage,
+                  { width: carouselWidth },
+                ]}
+              >
+                {imageSource ? (
+                  <Image
+                    source={imageSource}
+                    style={styles.image}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={styles.placeholder}>
+                    <Text style={styles.placeholderText}>
+                      Foto do produto {index + 1}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            );
+          })}
         </ScrollView>
 
         <TouchableOpacity
@@ -209,7 +213,7 @@ export default function ProductDetailsScreen({ route, navigation }) {
         </Text>
 
         <Text style={styles.detail}>
-          Faixa etária: {product.faixaEtaria}
+          Faixa etária: {getAgeRangeLabel(product.faixaEtaria)}
         </Text>
 
         <TouchableOpacity
