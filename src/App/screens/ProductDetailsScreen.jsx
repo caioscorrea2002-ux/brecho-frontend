@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   View,
@@ -7,12 +6,12 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Alert,
 } from "react-native";
 
 import ScreenContainer from "../components/ScreenContainer";
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
+import BottomTabBar from "../components/BottomTabBar";
 
 import { getProductMedia } from "../services/mediaService";
 import { createReservation } from "../services/reservationService";
@@ -25,12 +24,12 @@ export default function ProductDetailsScreen({ route, navigation }) {
 
   const { client } = useSession();
 
-  const [favorite, setFavorite] = useState(false);
   const [media, setMedia] = useState([]);
   const [selectedImage, setSelectedImage] = useState(0);
   const [carouselWidth, setCarouselWidth] = useState(0);
   const [reserving, setReserving] = useState(false);
   const [reserved, setReserved] = useState(false);
+  const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
     if (!product?.produtoId) return;
@@ -55,7 +54,7 @@ export default function ProductDetailsScreen({ route, navigation }) {
 
   if (!product) {
     return (
-      <ScreenContainer>
+      <ScreenContainer footer={<BottomTabBar />}>
         <Text>Produto não encontrado.</Text>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Text>Voltar</Text>
@@ -74,20 +73,24 @@ export default function ProductDetailsScreen({ route, navigation }) {
 
   async function handleReservation() {
     if (!client) {
-      Alert.alert("Atenção", "Você precisa entrar na sua conta.");
+      setFeedback({
+        type: "error",
+        text: "Você precisa entrar na sua conta para reservar.",
+      });
       return;
     }
 
     if (product.status !== 1) {
-      Alert.alert(
-        "Produto indisponível",
-        "Esta peça não está disponível para reserva."
-      );
+      setFeedback({
+        type: "error",
+        text: "Esta peça não está disponível para reserva.",
+      });
       return;
     }
 
     try {
       setReserving(true);
+      setFeedback(null);
 
       await createReservation(
         product.produtoId,
@@ -96,24 +99,27 @@ export default function ProductDetailsScreen({ route, navigation }) {
 
       setReserved(true);
 
-      Alert.alert(
-        "Reserva realizada!",
-        "A peça foi reservada com sucesso."
-      );
+      setFeedback({
+        type: "success",
+        text: "Reserva realizada com sucesso!",
+      });
     } catch (error) {
       console.error("Erro ao reservar produto:", error);
 
-      Alert.alert(
-        "Não foi possível reservar",
-        "O produto pode não estar mais disponível. Tente novamente."
-      );
+      setFeedback({
+        type: "error",
+        text: "Não foi possível reservar. O produto pode não estar mais disponível. Tente novamente.",
+      });
     } finally {
       setReserving(false);
     }
   }
 
   return (
-    <ScreenContainer contentStyle={styles.container}>
+    <ScreenContainer
+      contentStyle={styles.container}
+      footer={<BottomTabBar />}
+    >
       <TouchableOpacity
         onPress={() => navigation.goBack()}
         style={styles.backButton}
@@ -168,15 +174,6 @@ export default function ProductDetailsScreen({ route, navigation }) {
             );
           })}
         </ScrollView>
-
-        <TouchableOpacity
-          style={styles.favoriteButton}
-          onPress={() => setFavorite(!favorite)}
-        >
-          <Text style={styles.favoriteIcon}>
-            {favorite ? "♥" : "♡"}
-          </Text>
-        </TouchableOpacity>
       </View>
 
       {images.length > 1 && (
@@ -216,6 +213,28 @@ export default function ProductDetailsScreen({ route, navigation }) {
           Faixa etária: {getAgeRangeLabel(product.faixaEtaria)}
         </Text>
 
+        {feedback && (
+          <View
+            style={[
+              styles.feedback,
+              feedback.type === "success"
+                ? styles.successFeedback
+                : styles.errorFeedback,
+            ]}
+          >
+            <Text
+              style={[
+                styles.feedbackText,
+                feedback.type === "success"
+                  ? styles.successText
+                  : styles.errorText,
+              ]}
+            >
+              {feedback.text}
+            </Text>
+          </View>
+        )}
+
         <TouchableOpacity
           style={[
             styles.buyButton,
@@ -229,10 +248,10 @@ export default function ProductDetailsScreen({ route, navigation }) {
             {reserving
               ? "Reservando..."
               : reserved
-              ? "Reserva realizada"
-              : product.status !== 1
-              ? "Produto indisponível"
-              : "Tenho interesse"}
+                ? "Reserva realizada"
+                : product.status !== 1
+                  ? "Produto indisponível"
+                  : "Tenho interesse"}
           </Text>
         </TouchableOpacity>
       </View>
@@ -244,49 +263,42 @@ const styles = StyleSheet.create({
   container: {
     padding: spacing.md,
   },
+
   backButton: {
     marginBottom: spacing.md,
   },
+
   backText: {
     color: colors.primary,
     fontSize: 16,
   },
+
   imageContainer: {
     height: 330,
     borderRadius: 14,
     overflow: "hidden",
     backgroundColor: colors.inputBorder,
   },
+
   imagePage: {
     height: "100%",
   },
+
   image: {
     width: "100%",
     height: "100%",
   },
+
   placeholder: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
   },
+
   placeholderText: {
     color: colors.textSecondary,
   },
-  favoriteButton: {
-    position: "absolute",
-    top: 12,
-    right: 12,
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.white,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  favoriteIcon: {
-    color: colors.primary,
-    fontSize: 25,
-  },
+
   indicators: {
     flexDirection: "row",
     justifyContent: "center",
@@ -294,41 +306,49 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     gap: 7,
   },
+
   indicator: {
     width: 7,
     height: 7,
     borderRadius: 4,
     backgroundColor: colors.inputBorder,
   },
+
   activeIndicator: {
     width: 18,
     backgroundColor: colors.primary,
   },
+
   information: {
     paddingTop: spacing.lg,
   },
+
   condition: {
     color: colors.accent,
     fontSize: 13,
     fontWeight: "700",
   },
+
   name: {
     color: colors.textPrimary,
     fontSize: 24,
     fontWeight: "700",
     marginTop: spacing.sm,
   },
+
   price: {
     color: colors.primary,
     fontSize: 23,
     fontWeight: "700",
     marginTop: spacing.sm,
   },
+
   divider: {
     height: 1,
     backgroundColor: colors.inputBorder,
     marginVertical: spacing.lg,
   },
+
   sectionTitle: {
     color: colors.textPrimary,
     fontSize: 17,
@@ -336,11 +356,40 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     marginTop: spacing.md,
   },
+
   detail: {
     color: colors.textSecondary,
     fontSize: 14,
     marginBottom: spacing.sm,
   },
+
+  feedback: {
+    padding: spacing.md,
+    borderRadius: 8,
+    marginTop: spacing.md,
+  },
+
+  successFeedback: {
+    backgroundColor: "#EAF5EC",
+  },
+
+  errorFeedback: {
+    backgroundColor: "#FDECEC",
+  },
+
+  feedbackText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  successText: {
+    color: "#287D3C",
+  },
+
+  errorText: {
+    color: colors.error,
+  },
+
   buyButton: {
     backgroundColor: colors.primary,
     borderRadius: 10,
@@ -349,9 +398,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     marginBottom: spacing.lg,
   },
+
   disabledButton: {
     opacity: 0.6,
   },
+
   buyButtonText: {
     color: colors.white,
     fontSize: 16,

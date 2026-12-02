@@ -13,6 +13,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import BottomTabBar from "../components/BottomTabBar";
 
+import { useSession } from "../context/SessionContext";
+import { ROUTES } from "../routes/routes";
+
 import colors from "../theme/colors";
 import spacing from "../theme/spacing";
 
@@ -24,31 +27,40 @@ const profileOptions = [
     subtitle: "Nome, e-mail e telefone",
   },
   {
-    id: "address",
-    icon: "📍",
-    title: "Meus endereços",
-    subtitle: "Gerencie seus endereços",
-  },
-  {
-    id: "orders",
+    id: "reservations",
     icon: "🛍️",
-    title: "Minhas compras",
-    subtitle: "Acompanhe seus pedidos",
-  },
-  {
-    id: "settings",
-    icon: "⚙️",
-    title: "Configurações",
-    subtitle: "Preferências da conta",
+    title: "Minhas reservas",
+    subtitle: "Acompanhe suas peças reservadas",
   },
 ];
 
 export default function ProfileScreen({ navigation }) {
-  // Dados temporários até a integração com o backend
+  const { client, logout } = useSession();
+
   const user = {
-    name: "Nome do usuário",
-    email: "usuario@email.com",
+    name: client?.nome || client?.clienteNome || "Cliente",
+    email: client?.email || client?.clienteEmail || "",
   };
+
+  function handleOptionPress(option) {
+    if (option.id === "reservations") {
+      navigation.navigate(ROUTES.RESERVATIONS);
+      return;
+    }
+
+    if (option.id === "personal") {
+      navigation.navigate(ROUTES.PERSONAL_DATA);
+    }
+  }
+
+  function handleLogout() {
+    logout();
+
+    navigation.reset({
+      index: 0,
+      routes: [{ name: ROUTES.LOGIN }],
+    });
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -59,7 +71,6 @@ export default function ProfileScreen({ navigation }) {
         >
           <Text style={styles.headerTitle}>Meu perfil</Text>
 
-          {/* Informações do usuário */}
           <View style={styles.profileCard}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>👤</Text>
@@ -67,18 +78,8 @@ export default function ProfileScreen({ navigation }) {
 
             <Text style={styles.userName}>{user.name}</Text>
             <Text style={styles.userEmail}>{user.email}</Text>
-
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={() => console.log("Editar perfil")}
-            >
-              <Text style={styles.editButtonText}>
-                Editar perfil
-              </Text>
-            </TouchableOpacity>
           </View>
 
-          {/* Opções */}
           <Text style={styles.sectionTitle}>Minha conta</Text>
 
           <View style={styles.optionsContainer}>
@@ -86,9 +87,7 @@ export default function ProfileScreen({ navigation }) {
               <TouchableOpacity
                 key={option.id}
                 style={styles.option}
-                onPress={() =>
-                  console.log("Opção selecionada:", option.id)
-                }
+                onPress={() => handleOptionPress(option)}
               >
                 <View style={styles.optionIcon}>
                   <Text style={styles.iconText}>
@@ -111,10 +110,9 @@ export default function ProfileScreen({ navigation }) {
             ))}
           </View>
 
-          {/* Sair */}
           <TouchableOpacity
             style={styles.logoutButton}
-            onPress={() => console.log("Sair da conta")}
+            onPress={handleLogout}
           >
             <Text style={styles.logoutText}>Sair da conta</Text>
           </TouchableOpacity>
@@ -185,20 +183,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 13,
     marginTop: 5,
-  },
-
-  editButton: {
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 25,
-    marginTop: spacing.md,
-  },
-
-  editButtonText: {
-    color: colors.white,
-    fontWeight: "600",
-    fontSize: 13,
   },
 
   sectionTitle: {

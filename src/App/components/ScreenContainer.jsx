@@ -3,13 +3,17 @@ import {
   ScrollView,
   StyleSheet,
   KeyboardAvoidingView,
-  Platform
+  Platform,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import colors from "../theme/colors";
 
-export default function ScreenContainer({ children, contentStyle }) {
+export default function ScreenContainer({
+  children,
+  contentStyle,
+  footer,
+}) {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
@@ -24,6 +28,8 @@ export default function ScreenContainer({ children, contentStyle }) {
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {footer}
     </SafeAreaView>
   );
 }
@@ -31,19 +37,16 @@ export default function ScreenContainer({ children, contentStyle }) {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.background
+    backgroundColor: colors.background,
   },
 
   flex: {
-    flex: 1
+    flex: 1,
   },
 
   content: {
     flexGrow: 1,
     padding: 24,
-    paddingTop: 32
+    paddingTop: 32,
   },
-
-  // flexGrow: 1 faz com que o conteúdo utilize toda a tela,
-  // mesmo quando não possui elementos suficientes para preenchê-la.
 });
