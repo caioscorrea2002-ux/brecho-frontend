@@ -11,7 +11,7 @@ export default function Header() {
     <View style={styles.container}>
 
       <TouchableOpacity style={styles.iconButton}>
-        <Text style={styles.icon}>☰</Text>
+        <Text style={styles.icon}></Text>
       </TouchableOpacity>
 
       <View style={styles.logoContainer}>
@@ -24,7 +24,7 @@ export default function Header() {
 
       <View style={styles.actions}>
         <TouchableOpacity style={styles.iconButton}>
-          <Text style={styles.icon}>⌕</Text>
+          <Text style={styles.icon}></Text>
         </TouchableOpacity>
       </View>
 
